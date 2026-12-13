@@ -95,9 +95,13 @@
   .drawer .btn{margin-top:28px}
 
   /* ---------- hero ---------- */
-  .hero{position:relative;background:var(--surface-dark);color:var(--on-dark);min-height:min(78vh,720px);display:flex;align-items:center;overflow:hidden}
+  .hero{position:relative;background:var(--surface-dark);color:var(--on-dark);min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px);display:flex;align-items:center;overflow:hidden}
   .hero picture,.hero img.bg{position:absolute;inset:0;width:100%;height:100%}
-  .hero img.bg{object-fit:cover;object-position:35% 60%}
+  .hero img.bg{object-fit:cover;object-position:55% 60%}
+  @media (prefers-reduced-motion:no-preference){
+    .hero img.bg.loaded{animation:hero-settle 2.4s cubic-bezier(.2,.7,.2,1)}
+  }
+  @keyframes hero-settle{from{transform:scale(1.06)}to{transform:scale(1)}}
   .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(14,26,43,.92) 0%,rgba(14,26,43,.8) 38%,rgba(14,26,43,.3) 62%,rgba(14,26,43,.08) 100%)}
   .hero .wrap{position:relative;z-index:2;width:100%;padding-top:80px;padding-bottom:80px}
   .hero-copy{max-width:560px;position:relative}
@@ -229,8 +233,6 @@
   @media (max-width:480px){
     :root{--section:32px;--gutter:16px}
     .wrap{padding:0 20px}
-    .hero{min-height:auto}
-    .hero img.bg{object-position:50% center}
     .hero img.bg{object-position:50% 20%}
     .hero::before{background:linear-gradient(180deg,rgba(14,26,43,.25) 0%,rgba(14,26,43,.6) 35%,rgba(14,26,43,.92) 65%,rgba(14,26,43,.95) 100%)}
     .hero .wrap{padding-top:220px;padding-bottom:48px}
@@ -500,6 +502,12 @@
 <div class="toast" role="status" aria-live="polite"></div>
 
 <script>
+  // Start the one-time zoom only once the photo is available.
+  const heroPhoto = document.querySelector('.hero img.bg');
+  const revealHero = () => heroPhoto.classList.add('loaded');
+  if (heroPhoto.complete && heroPhoto.naturalWidth) revealHero();
+  else heroPhoto.addEventListener('load', revealHero, { once: true });
+
   // Sticky nav shadow (the only shadow in the system)
   const nav = document.getElementById('nav');
   const onScroll = () => nav.classList.toggle('stuck', window.scrollY > 0);
